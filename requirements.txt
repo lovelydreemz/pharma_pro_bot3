@@ -1,6 +1,6 @@
 python-telegram-bot==13.15
 pypdf==4.0.1
-pymupdf==1.23.26
+pymupdf-binary==1.23.26
 pytesseract==0.3.10
 Pillow==10.2.0
 
