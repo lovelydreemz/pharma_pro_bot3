@@ -217,13 +217,23 @@ def set_user_admin(chat_id, is_admin=True):
     conn.close()
 
 # =========================================================
-# MESSAGES (🔥 REQUIRED BY bot.py 🔥)
+# ADMIN LISTING HELPERS (BOT COMPAT)
+# =========================================================
+def list_users_by_premium(is_premium):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT * FROM users WHERE is_premium=? ORDER BY created_at DESC",
+        (1 if is_premium else 0,),
+    )
+    rows = cur.fetchall()
+    conn.close()
+    return rows
+
+# =========================================================
+# MESSAGES (REQUIRED BY bot.py)
 # =========================================================
 def save_message(user_id, role, content):
-    """
-    REQUIRED compatibility function.
-    DO NOT REMOVE – bot.py depends on this.
-    """
     conn = get_connection()
     cur = conn.cursor()
     cur.execute(
@@ -348,7 +358,7 @@ def get_all_documents():
     return [dict(r) for r in rows]
 
 def add_document_chunk(document_id, chunk_index, content, token_count=0):
-    return  # compatibility stub
+    return
 
 # =========================================================
 # ALERTS
