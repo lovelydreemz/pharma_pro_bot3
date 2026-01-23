@@ -1,7 +1,9 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+# 🔴 IMPORTANT: init_db ADDED (NO OTHER CHANGES)
 from database import (
+    init_db,                     # ✅ ADDED
     get_all_users,
     get_all_documents,
     get_all_pending_payments,
@@ -16,6 +18,11 @@ from database import (
 )
 
 app = FastAPI(title="Bot Admin API")
+
+# 🔴 IMPORTANT: DB INIT ON STARTUP (NO DELETIONS)
+@app.on_event("startup")
+def startup_event():
+    init_db()
 
 # -------------------------------------------------
 # CORS (Lovable Admin Panel)
