@@ -1,9 +1,8 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-# 🔴 IMPORTANT: init_db ADDED (NO OTHER CHANGES)
 from database import (
-    init_db,                     # ✅ ADDED
+    init_db,                    # ✅ REQUIRED
     get_all_users,
     get_all_documents,
     get_all_pending_payments,
@@ -17,37 +16,49 @@ from database import (
     delete_alert,
 )
 
+# =========================================================
+# FASTAPI APP
+# =========================================================
 app = FastAPI(title="Bot Admin API")
 
-# 🔴 IMPORTANT: DB INIT ON STARTUP (NO DELETIONS)
+# =========================================================
+# STARTUP EVENT (CRITICAL FOR SQLITE TABLES)
+# =========================================================
 @app.on_event("startup")
 def startup_event():
     init_db()
 
-# -------------------------------------------------
+# =========================================================
 # CORS (Lovable Admin Panel)
-# -------------------------------------------------
+# =========================================================
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://id-preview--3a783fdb-0be6-4d92-bb7a-ae2f94abb25a.lovable.app",
-        "*"
+        "*",
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# -------------------------------------------------
-# Dashboard
-# -------------------------------------------------
+# =========================================================
+# ROOT (OPTIONAL HEALTH CHECK)
+# =========================================================
+@app.get("/")
+def root():
+    return {"status": "Bot Admin API running"}
+
+# =========================================================
+# DASHBOARD
+# =========================================================
 @app.get("/api/stats")
 def api_stats():
     return get_stats()
 
-# -------------------------------------------------
-# Users
-# -------------------------------------------------
+# =========================================================
+# USERS
+# =========================================================
 @app.get("/api/users")
 def api_users():
     return get_all_users()
@@ -62,9 +73,9 @@ def api_set_admin(chat_id: int, admin: bool):
     update_user_admin(chat_id, admin)
     return {"status": "ok"}
 
-# -------------------------------------------------
-# Payments
-# -------------------------------------------------
+# =========================================================
+# PAYMENTS
+# =========================================================
 @app.get("/api/payments")
 def api_payments():
     return get_all_pending_payments()
@@ -79,9 +90,9 @@ def api_payment_reject(payment_id: int):
     update_payment_status(payment_id, "rejected")
     return {"status": "rejected"}
 
-# -------------------------------------------------
-# Documents
-# -------------------------------------------------
+# =========================================================
+# DOCUMENTS
+# =========================================================
 @app.get("/api/documents")
 def api_documents():
     return get_all_documents()
@@ -96,9 +107,9 @@ def api_doc_reject(doc_id: int):
     update_document_status(doc_id, "rejected")
     return {"status": "rejected"}
 
-# -------------------------------------------------
-# Alerts
-# -------------------------------------------------
+# =========================================================
+# ALERTS
+# =========================================================
 @app.get("/api/alerts")
 def api_alerts():
     return get_all_alerts()
