@@ -231,10 +231,6 @@ def list_users_by_premium(is_premium):
     return rows
 
 def list_online_users(minutes=15):
-    """
-    Returns users active in the last N minutes.
-    Required by admin_router.py
-    """
     cutoff = datetime.utcnow() - timedelta(minutes=minutes)
 
     conn = get_connection()
@@ -254,7 +250,7 @@ def list_online_users(minutes=15):
     return online
 
 # =========================================================
-# MESSAGES (REQUIRED BY bot.py)
+# MESSAGES (BOT COMPAT)
 # =========================================================
 def save_message(user_id, role, content):
     conn = get_connection()
@@ -267,7 +263,7 @@ def save_message(user_id, role, content):
     conn.close()
 
 # =========================================================
-# API-COMPAT USER HELPERS
+# API USER HELPERS
 # =========================================================
 def get_all_users():
     conn = get_connection()
@@ -323,6 +319,30 @@ def update_payment_status(payment_id, status):
     conn.commit()
     conn.close()
 
+# 🔥 REQUIRED BY admin_router.py 🔥
+def approve_pending_payment(payment_id):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute(
+        "SELECT user_id FROM pending_payments WHERE id=? AND status='pending'",
+        (payment_id,)
+    )
+    row = cur.fetchone()
+
+    if not row:
+        conn.close()
+        return None
+
+    cur.execute(
+        "UPDATE pending_payments SET status='approved' WHERE id=?",
+        (payment_id,)
+    )
+
+    conn.commit()
+    conn.close()
+    return row["user_id"]
+
 # =========================================================
 # DOCUMENTS
 # =========================================================
@@ -357,10 +377,7 @@ def update_document_status(doc_id, status, approved_by_admin_id=None):
             WHERE id=?
         """, (status, approved_by_admin_id, _now(), doc_id))
     else:
-        cur.execute(
-            "UPDATE documents SET status=? WHERE id=?",
-            (status, doc_id),
-        )
+        cur.execute("UPDATE documents SET status=? WHERE id=?", (status, doc_id))
     conn.commit()
     conn.close()
 
@@ -439,7 +456,6 @@ def get_stats():
     pending_payments = cur.execute("SELECT COUNT(*) FROM pending_payments WHERE status='pending'").fetchone()[0]
 
     conn.close()
-
     return {
         "users": users,
         "premium_users": premium,
