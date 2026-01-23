@@ -44,3 +44,7 @@ beautifulsoup4==4.12.2
 # Environment & Utilities
 # ===============================
 python-dotenv==1.0.1
+
+
+fastapi
+uvicorn[standard]
