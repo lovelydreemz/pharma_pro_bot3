@@ -1,29 +1,18 @@
-# Telegram bot
 python-telegram-bot==13.15
 
-# PDF processing
 pypdf==4.0.1
-pymupdf==1.23.8
+reportlab==4.0.9
 
-# OCR
 pytesseract==0.3.10
 Pillow==10.2.0
 opencv-python==4.9.0.80
 
-# Database
 sqlalchemy==2.0.25
 sqlite-utils==3.35
 
-# AI
 openai==1.12.0
 tiktoken==0.5.1
 
-# Web / scraping
 requests==2.31.0
 beautifulsoup4==4.12.2
-
-# Environment
 python-dotenv==1.0.1
-
-# PDF generation
-reportlab==4.0.9
