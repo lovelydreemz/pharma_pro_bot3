@@ -217,7 +217,24 @@ def set_user_admin(chat_id, is_admin=True):
     conn.close()
 
 # =========================================================
-# API-COMPAT USER HELPERS (NEW)
+# MESSAGES (🔥 REQUIRED BY bot.py 🔥)
+# =========================================================
+def save_message(user_id, role, content):
+    """
+    REQUIRED compatibility function.
+    DO NOT REMOVE – bot.py depends on this.
+    """
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        "INSERT INTO messages (user_id, role, content, created_at) VALUES (?, ?, ?, ?)",
+        (user_id, role, content, _now()),
+    )
+    conn.commit()
+    conn.close()
+
+# =========================================================
+# API-COMPAT USER HELPERS
 # =========================================================
 def get_all_users():
     conn = get_connection()
@@ -377,7 +394,7 @@ def delete_alert(alert_id):
     conn.close()
 
 # =========================================================
-# DASHBOARD STATS (API)
+# DASHBOARD STATS
 # =========================================================
 def get_stats():
     conn = get_connection()
