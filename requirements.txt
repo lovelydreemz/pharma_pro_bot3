@@ -1,30 +1,29 @@
+# Telegram bot
 python-telegram-bot==13.15
+
+# PDF processing
 pypdf==4.0.1
-pymupdf-binary==1.23.26
+pymupdf-binary
+
+# OCR
 pytesseract==0.3.10
 Pillow==10.2.0
+opencv-python==4.9.0.80
 
-# Database & general utilities
-sqlite-utils==3.35
+# Database
 sqlalchemy==2.0.25
+sqlite-utils==3.35
 
-# PDF ingestion & processing
-pdftotext==2.2.2
-
-# OpenAI / AI engine
+# AI
 openai==1.12.0
 tiktoken==0.5.1
 
-# Optional OCR dependencies
-opencv-python==4.9.0.80
-
-# For web requests (regulatory alerts scraping etc.)
+# Web / scraping
 requests==2.31.0
 beautifulsoup4==4.12.2
-requests
 
-# Logging / helpers
+# Environment & logging
 python-dotenv==1.0.1
 
-# For PDF file handling
+# PDF generation
 reportlab==4.0.9
