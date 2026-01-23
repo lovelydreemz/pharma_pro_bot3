@@ -230,6 +230,29 @@ def list_users_by_premium(is_premium):
     conn.close()
     return rows
 
+def list_online_users(minutes=15):
+    """
+    Returns users active in the last N minutes.
+    Required by admin_router.py
+    """
+    cutoff = datetime.utcnow() - timedelta(minutes=minutes)
+
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM users WHERE last_seen IS NOT NULL")
+    rows = cur.fetchall()
+    conn.close()
+
+    online = []
+    for r in rows:
+        try:
+            if datetime.fromisoformat(r["last_seen"]) >= cutoff:
+                online.append(r)
+        except Exception:
+            pass
+
+    return online
+
 # =========================================================
 # MESSAGES (REQUIRED BY bot.py)
 # =========================================================
