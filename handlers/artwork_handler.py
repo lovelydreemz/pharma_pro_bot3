@@ -170,9 +170,20 @@ def run_artwork_review(standard_pdf, reference_pdf):
 
     std = fitz.open(standard_pdf)
     ref = fitz.open(reference_pdf)
-    pages = min(len(std), len(ref))
+    std_pages = len(std)
+    ref_pages = len(ref)
+    pages = min(std_pages, ref_pages)
 
     report = []
+    totals = {
+        "TEXT_REMOVED": 0,
+        "TEXT_ADDED": 0,
+        "TEXT_MODIFIED": 0,
+        "FONT_CHANGE": 0,
+        "COLOUR_CHANGE": 0,
+        "HIGH": 0,
+        "NORMAL": 0,
+    }
 
     for p in range(pages):
         std_blocks = extract_text_blocks(std[p])
@@ -200,6 +211,9 @@ def run_artwork_review(standard_pdf, reference_pdf):
 
             risk = classify_risk(detail_text, protected_reference)
 
+            totals[kind] += 1
+            totals[risk] += 1
+
             rows.append(f"""
                 <tr class="{risk.lower()}">
                     <td>{kind}</td>
@@ -213,6 +227,7 @@ def run_artwork_review(standard_pdf, reference_pdf):
         report.append(f"""
         <div class="page">
             <h2>PAGE {p+1}</h2>
+            <p><b>Findings:</b> {len(findings)}</p>
 
             <table>
                 <tr>
@@ -233,6 +248,27 @@ def run_artwork_review(standard_pdf, reference_pdf):
     std.close()
     ref.close()
 
+    summary_rows = "".join(
+        f"<tr><td>{label}</td><td>{count}</td></tr>"
+        for label, count in (
+            ("Text Added", totals["TEXT_ADDED"]),
+            ("Text Removed", totals["TEXT_REMOVED"]),
+            ("Text Modified", totals["TEXT_MODIFIED"]),
+            ("Font Changes", totals["FONT_CHANGE"]),
+            ("Colour Changes", totals["COLOUR_CHANGE"]),
+            ("High Risk", totals["HIGH"]),
+            ("Normal Risk", totals["NORMAL"]),
+        )
+    )
+
+    page_note = ""
+    if std_pages != ref_pages:
+        page_note = (
+            f"<p class=\"warning\"><b>Note:</b> Page count mismatch. "
+            f"STD has {std_pages} page(s); NEW has {ref_pages} page(s). "
+            f"Compared first {pages} page(s) only.</p>"
+        )
+
     return f"""
     <html>
     <head>
@@ -240,11 +276,13 @@ def run_artwork_review(standard_pdf, reference_pdf):
             body {{ font-family: Arial; background:#fafafa; }}
             h1 {{ color:#003366; }}
             .page {{ background:#fff; padding:20px; margin:30px; border:1px solid #ccc; }}
+            .summary {{ background:#fff; padding:20px; margin:30px; border:1px solid #a3b1c6; }}
             table {{ width:100%; border-collapse:collapse; }}
             th, td {{ border:1px solid #ccc; padding:6px; vertical-align:top; }}
             th {{ background:#eef2f7; }}
             .high {{ background:#f8d7da; }}
             .normal {{ background:#fff3cd; }}
+            .warning {{ background:#fff3cd; padding:10px; border:1px solid #e0c97f; }}
         </style>
     </head>
     <body>
@@ -256,6 +294,16 @@ def run_artwork_review(standard_pdf, reference_pdf):
         <p><b>Disclaimer:</b>
         System performs strict character-level text comparison, font analysis and CMYK colour comparison
         against approved STD artwork. Final review and approval must be performed by authorized QA/RA personnel.</p>
+
+        <div class="summary">
+            <h2>SUMMARY</h2>
+            <p><b>Pages Compared:</b> {pages}</p>
+            {page_note}
+            <table>
+                <tr><th>Change Category</th><th>Count</th></tr>
+                {summary_rows}
+            </table>
+        </div>
 
         {''.join(report)}
     </body>

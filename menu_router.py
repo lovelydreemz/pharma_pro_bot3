@@ -159,6 +159,16 @@ def route_menu(update, context):
         update.message.reply_text("Send a voice note.")
         return True
 
+    if txt == "🖼 Artwork Review":
+        context.user_data.clear()
+        context.user_data["mode"] = "artwork_std"
+        update.message.reply_text(
+            "🖼 *Artwork Review*\n\n"
+            "Upload the *standard (STD)* artwork as PDF or image.",
+            parse_mode="Markdown",
+        )
+        return True
+
     # --------------------------------------------------
     # CONVERSATION SHORTCUTS
     # --------------------------------------------------

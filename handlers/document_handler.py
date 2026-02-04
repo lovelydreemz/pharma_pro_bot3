@@ -23,6 +23,10 @@ def document_handler(update: Update, context: CallbackContext):
 
     doc = update.message.document
 
+    # Ignore if user is in artwork review flow
+    if context.user_data.get("mode") in ("artwork_std", "artwork_new"):
+        return
+
     # Validate PDF
     if not doc.mime_type or "pdf" not in doc.mime_type.lower():
         update.message.reply_text("⚠ Please upload a PDF file only.")

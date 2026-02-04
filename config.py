@@ -31,10 +31,12 @@ DB_PATH = os.path.join(DATA_DIR, "pharma_bot.db")
 
 BOOKS_FOLDER = os.path.join(BASE_DIR, "books")
 PENDING_PDFS_FOLDER = os.path.join(BASE_DIR, "pending_pdfs")
+ARTWORK_UPLOADS_FOLDER = os.path.join(DATA_DIR, "artwork_uploads")
 
 # Auto-create folders
 os.makedirs(BOOKS_FOLDER, exist_ok=True)
 os.makedirs(PENDING_PDFS_FOLDER, exist_ok=True)
+os.makedirs(ARTWORK_UPLOADS_FOLDER, exist_ok=True)
 
 # =========================================================
 # SUBSCRIPTION SETTINGS
