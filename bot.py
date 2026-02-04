@@ -28,6 +28,7 @@ from subscription import (
 from ai_engine import answer_with_context, generate_sop
 from regulatory_alerts import get_latest_alerts
 from handlers.document_handler import document_handler
+from handlers.artwork_review_flow import handle_artwork_review_upload
 
 from menu_router import route_menu
 from admin_router import route_admin, handle_admin_followup
@@ -157,6 +158,12 @@ def text_message(update, context):
             parse_mode="Markdown",
             reply_markup=context.bot_data["MAIN_MENU_KB"],
         )
+        return
+
+    # --------------------------------------------------
+    # 🖼 ARTWORK REVIEW — UPLOAD FLOW
+    # --------------------------------------------------
+    if handle_artwork_review_upload(update, context):
         return
 
     # --------------------------------------------------
